@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detalles de temporada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: maestro paciente de taller; claro, práctico, en español de PR.
+   IDEA: una vitrina de tienda que se viste según la temporada: la demo es la vidriera, la guía es el manual del decorador.
+   PICTURE: una mini web de cliente (inventada) con luces, nieve, lazo y sello, vestida en vivo.
+   COLOUR and TYPE: tinta casi negra sobre blanco; rojo festivo como acento; DM Serif Display para títulos y Figtree para texto.
+   LAYOUT: vitrina grande arriba con los controles de tema; debajo pasos numerados con código copiable. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#15171c,#eef0f4);--soft:light-dark(#5b6070,#a7adbb);--line:light-dark(#e4e6eb,#262a33);--card:light-dark(#f5f6f8,#171a21);--accent:#c1121f;--code:light-dark(#f3f4f7,#12151b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{color:var(--soft);max-width:62ch;margin:0 0 20px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+html{scroll-padding-top:72px}
+/* Vitrina */
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:end;margin-bottom:28px}
+.ojo{background:var(--card);border-radius:14px;padding:16px 18px;font-size:15px;color:var(--soft)}.ojo b{color:var(--ink)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.ctrl button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctrl button:focus-visible,.copy:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hint{font-size:14px;color:var(--soft)}
+.site{border-radius:22px;background:#0d1b2a;color:#fff;box-shadow:0 30px 60px -30px rgba(0,0,0,.5);border:1px solid var(--line)}
+.site-nav{border-radius:22px 22px 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:34px 22px 18px;background:#0b1622;font-weight:700;letter-spacing:.02em}
+.site-nav .menu{font-weight:400;opacity:.7;font-size:14px}
+.site-body{border-radius:0 0 22px 22px;padding:64px clamp(14px,3vw,28px) 26px;display:grid;gap:34px;background:linear-gradient(180deg,#13283d,#0d1b2a)}
+.hero{background:linear-gradient(160deg,#1d3557,#274b75);color:#fff;border-radius:16px;padding:34px 20px 22px}
+.hero h3{font-size:clamp(24px,3vw,30px)}
+.hero p{margin:0 0 14px;color:#cdd9e8;font-size:15px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:12px;background:#fff;color:#1d3557;font-weight:700;font-size:15px}
+.promo{background:#fff;color:#15171c;border-radius:16px;padding:22px 38px 20px 20px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.badge{width:92px;height:92px;display:grid;place-items:center;text-align:center;font:700 10.5px/1.2 Figtree,sans-serif;background:#e9ecef;border-radius:12px;padding:6px}
+.promo ul{list-style:none;margin:0;padding:0;font-size:15px}
+.promo li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed #dde0e5}
+.promo s{color:#8a8f9c;margin-right:6px}.promo b{color:var(--tmp-acento,#1d3557);white-space:nowrap}
+.logo{font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,20px);margin-top:18px}
+.card{background:#7d1d2c;border-radius:14px;padding:0 0 26px;color:#fff}
+.card b{display:block;padding:10px 12px 0;font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(17px,2.4vw,22px)}
+.ph{height:clamp(70px,12vw,130px);border-radius:14px 14px 0 0;background:linear-gradient(135deg,#3a4b5f,#8aa0b8)}.p2{background:linear-gradient(135deg,#1d2b3a,#56708c)}.p3{background:linear-gradient(135deg,#4b3b2a,#b39b7a)}
+.pie{background:#0b1622;border-radius:16px;min-height:clamp(170px,24vw,240px);display:grid;place-content:center;text-align:center;padding:50px 120px 80px;gap:4px}.pie b{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(24px,3.4vw,34px)}.pie span{color:#c8d3e0;font-size:15px}
+@media(max-width:600px){.pie{padding:56px 64px 64px}.site-nav .menu{display:none}}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+/* Guía */
+.nav{display:flex;gap:6px;flex-wrap:nowrap;padding:12px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 12px;border-radius:10px}
+.nav a:hover{background:var(--card)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:50}}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(16px,3vw,40px);padding-block:36px;border-top:1px solid var(--line)}
+.step p,.step li{color:var(--soft)}.step p b,.step li b{color:var(--ink)}
+.code{position:relative;background:var(--code);border:1px solid var(--line);border-radius:14px}
+.code pre{margin:0;padding:18px 16px 16px}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13px Figtree,sans-serif;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.tip{background:var(--card);border-radius:14px;padding:18px}
+.tip h3{font-size:19px}.tip p{margin:0;color:var(--soft);font-size:15px}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:860px){.top,.step{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;color:var(--ink)}.promo{grid-template-columns:1fr}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band"><div class="wrap top">
+  <div>
+    <h1>Viste la web de tu cliente para cada temporada</h1>
+    <p class="lead">Un solo archivo, <b>temporada.js</b>, añade partículas, luces, personajes que se mueven, guirnaldas y algo que cruza la pantalla, según la temporada: Navidad, San Valentín, Halloween, Día de las Madres y Verano. Se enciende solo en las fechas que tú defines y el visitante lo puede apagar. Prueba los temas aquí:</p>
+    <div class="ctrl" role="group" aria-label="Tema">
+      <button data-t="navidad">Navidad</button>
+      <button data-t="sanvalentin">San Valentín</button>
+      <button data-t="halloween">Halloween</button>
+      <button data-t="madres">Día de las Madres</button>
+      <button data-t="verano">Verano</button>
+      <button data-t="auto">Según la fecha</button>
+      <button data-t="santa">Que pase el vuelo ahora</button>
+      <button data-t="fin">Probar: termina en 8 s</button>
+    </div>
+    <p class="hint" id="estado">Cargando…</p>
+  </div>
+  <div class="ojo"><b>Qué mirar:</b> cada tema pone sus personajes en los mismos lugares: uno sentado en el logo, un grupo sobre la tarjeta grande, uno que se asoma por la tarjeta del medio y otro en la tercera, además de guirnalda y decoración en el pie. Cada 12 segundos cruza algo por la pantalla: en Navidad, Santa soltando regalos; en San Valentín, cupido soltando corazones; y en Halloween, los murciélagos.</div>
+</div>
+<div class="wrap">
+  <div class="site" aria-label="Ejemplo de página de cliente">
+    <div class="site-nav" data-temporada="luces"><span class="logo" data-temporada="personaje">BRILLO TOTAL</span><span class="menu">Inicio · Servicios · Reservar</span></div>
+    <div class="site-body">
+      <div class="hero" data-temporada="corona nieve grupo">
+        <h3>Tu carro como nuevo, a domicilio</h3>
+        <p>Lavado, pulido y protección cerámica en todo el área metro.</p>
+        <span class="btn">Reservar cita</span>
+      </div>
+      <div class="cards">
+        <div class="card" data-temporada="corona nieve"><div class="ph p1"></div><b>Lavado</b></div>
+        <div class="card" data-temporada="corona nieve asoma"><div class="ph p2"></div><b>Pulido</b></div>
+        <div class="card" data-temporada="corona nieve personaje"><div class="ph p3"></div><b>Cerámica</b></div>
+      </div>
+      <div class="promo" data-temporada="lazo mascota">
+        <div class="badge" data-temporada="sello">OFERTAS<br>DE TEMPORADA</div>
+        <ul>
+          <li><span>Lavado completo</span><span><s>$90</s><b>$69</b></span></li>
+          <li><span>Pulido + cera</span><span><s>$180</s><b>$139</b></span></li>
+          <li><span>Cerámica 1 año</span><span><s>$420</s><b>$329</b></span></li>
+        </ul>
+      </div>
+      <div class="pie" data-temporada="guirnalda izquierda derecha abajo"><b id="pieT">Felices fiestas</b><span id="pieS">Horario especial del 24 al 31 de diciembre</span></div>
+    </div>
+  </div>
+</div>
+<div class="wrap"><p class="note">Negocio y precios de ejemplo, inventados para la demo. Las imágenes de los temas son las que enviaste; la corona, el duende, la pelota, la nieve y los demás adornos son dibujos SVG originales.</p></div>
+</section>
+
+<nav class="nav scroll" aria-label="Secciones">
+  <a href="#paso1">1. Instalar</a><a href="#paso2">2. Marcar elementos</a><a href="#paso3">3. Fechas y fin automático</a><a href="#paso-img">Personajes y vuelos</a><a href="#paso4">4. Crear un tema</a><a href="#paso5">5. Cómo funciona</a><a href="#buenas">Buenas prácticas</a>
+</nav>
+
+<section class="band"><div class="wrap">
+  <h2>Lo que vi en la grabación y cómo se logra cada efecto</h2>
+  <p class="lead">Revisé fotogramas del video (no el video completo). La página usaba estos detalles navideños; esta tabla dice cuál pieza de temporada.js hace lo mismo con dibujos propios.</p>
+  <table class="stack">
+    <thead><tr><th>En el video</th><th>Técnica</th><th>En temporada.js</th></tr></thead>
+    <tbody>
+      <tr><td>Copos de nieve cayendo sobre toda la página</td><td>Un &lt;canvas&gt; fijo encima de todo, con pointer-events:none, que dibuja partículas con requestAnimationFrame</td><td>Automático con el tema</td></tr>
+      <tr><td>Duendes sentados encima de las tarjetas</td><td>Un SVG en position:absolute que sobresale por arriba del elemento. Cada parte del dibujo tiene su clase y su animación CSS: el cuerpo se balancea, las piernas se mecen y el brazo saluda</td><td>data-temporada="mascota"</td></tr>
+      <tr><td>Lazo rojo en la esquina del anuncio</td><td>SVG absoluto en la esquina que se mece de lado a lado</td><td>data-temporada="lazo"</td></tr>
+      <tr><td>Sello dorado de "Ofertas de Navidad"</td><td>Círculo con degradado que late, más un destello de luz que lo cruza cada pocos segundos</td><td>data-temporada="sello"</td></tr>
+      <tr><td>Nieve derretida en el borde de una tarjeta</td><td>Un bloque con mask-image SVG que dibuja la forma ondulada</td><td>data-temporada="borde"</td></tr>
+      <tr><td>Varios elfos: sentados en el logo y en tarjetas, y uno que se asoma</td><td>Imágenes WebP transparentes en position:absolute. El que se asoma está dentro de una caja con overflow:hidden y sube y baja con CSS</td><td>"elfo", "elfos", "elfo-asoma"</td></tr>
+      <tr><td>Santa con los renos de lado a lado, con estela y regalos</td><td>Una imagen fija que se mueve con transform en el mismo ciclo del canvas; las chispas y los regalos que caen se dibujan en el canvas con gravedad</td><td>Automático en Navidad (data-santa)</td></tr>
+      <tr><td>Coronas en las esquinas de las tarjetas</td><td>SVG dibujado por código (hojas en círculo, bayas y lazo)</td><td>"corona"</td></tr>
+      <tr><td>Nieve acumulada abajo de las tarjetas</td><td>Bloque blanco con mask-image de bultos redondos</td><td>"nieve"</td></tr>
+      <tr><td>Más decoración</td><td>Guirnalda y luces que se repiten a lo ancho; árbol, palmera y regalos en las esquinas de abajo</td><td>"guirnalda", "luces", "arbol", "palmera", "regalos"</td></tr>
+      <tr><td>Ventana de ofertas con precios tachados</td><td>HTML normal (&lt;s&gt; para el precio viejo); el tema solo cambia colores</td><td>Contenido del sitio</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+
+  <div class="step" id="paso1">
+    <div><h3>1. Instalar: una sola línea</h3>
+      <p>Sube <b>temporada.js</b> a la carpeta del sitio (o pégalo dentro de un &lt;script&gt;). Ponlo antes de &lt;/body&gt; con <b>defer</b> para que no atrase la carga.</p>
+      <p>Funciona en HTML estático, WordPress (en el footer), Flask/Jinja y Shopify (en theme.liquid).</p></div>
+    <div class="code"><button class="copy" type="button">Copiar</button><pre><code>&lt;script src="/js/temporada.js"
+        data-tema="auto"
+        data-particulas="40"
+        data-boton="si"
+        defer&gt;&lt;/script&gt;</code></pre></div>
+  </div>
+
+  <div class="step" id="paso2">
+    <div><h3>2. Marcar dónde va cada adorno</h3>
+      <p>Añade el atributo <b>data-temporada</b> a los elementos que quieras decorar. Puedes combinar varios separados por espacio.</p>
+      <p>Tipos con dibujo SVG (todos los temas): lazo, mascota, borde, nieve, corona, luces y sello. Lugares con imagen (cambian según el tema): personaje, grupo, asoma, guirnalda, izquierda, derecha y abajo.</p>
+      <p>Si el elemento tiene <b>overflow:hidden</b>, el lazo y la mascota se cortan: ponlos en el contenedor de afuera.</p></div>
+    <div class="code"><button class="copy" type="button">Copiar</button><pre><code>&lt;header data-temporada="luces"&gt;
+  &lt;a class="logo" data-temporada="personaje"&gt;…&lt;/a&gt;
+&lt;/header&gt;
+
+&lt;div class="hero" data-temporada="corona nieve grupo"&gt;
+  …
+&lt;/div&gt;
+
+&lt;div class="tarjeta" data-temporada="corona nieve asoma"&gt;
+  …
+&lt;/div&gt;
+
+&lt;footer data-temporada="guirnalda izquierda derecha abajo"&gt;…&lt;/footer&gt;
+
+&lt;div class="hero" data-temporada="borde mascota"&gt;
+  …
+&lt;/div&gt;
+
+&lt;div class="oferta" data-temporada="lazo"&gt;
+  &lt;div data-temporada="sello"&gt;OFERTAS&lt;/div&gt;
+  …
+&lt;/div&gt;</code></pre></div>
+  </div>
+
+  <div class="step" id="paso3">
+    <div><h3>3. Fechas: empieza y termina solo</h3>
+      <p>Con <b>data-tema="auto"</b> el script mira la fecha del visitante. Fuera de estas fechas no se muestra nada: ni nieve, ni adornos, ni el botón.</p>
+      <table class="stack">
+        <thead><tr><th>Tema</th><th>Empieza</th><th>Termina</th></tr></thead>
+        <tbody>
+          <tr><td>Navidad</td><td>20 de noviembre</td><td>7 de enero</td></tr>
+          <tr><td>San Valentín</td><td>1 de febrero</td><td>15 de febrero</td></tr>
+          <tr><td>Halloween</td><td>15 de octubre</td><td>31 de octubre</td></tr>
+          <tr><td>Día de las Madres</td><td>1 de mayo</td><td>15 de mayo</td></tr>
+          <tr><td>Verano</td><td>1 de junio</td><td>31 de agosto</td></tr>
+        </tbody>
+      </table>
+      <p>Cada año se repite sola, sin tocar nada. Si el cliente quiere otras fechas, cámbialas en el objeto TEMAS al principio del archivo.</p>
+      <p><b>data-hasta</b> apaga todo después de ese día aunque el tema sea fijo (cuenta el día completo). <b>data-desde</b> hace lo mismo al principio. <b>data-duracion</b> deja la animación solo esos segundos en cada visita: luego la nieve se desvanece y los adornos se quedan quietos.</p>
+      <p>Para enseñarle un tema al cliente fuera de fecha, abre su página con <b>?temporada=halloween</b> al final del enlace. Esa vista previa ignora las fechas.</p></div>
+    <div class="code"><button class="copy" type="button">Copiar</button><pre><code>&lt;!-- Automático por fecha (recomendado) --&gt;
+&lt;script src="temporada.js" data-tema="auto" defer&gt;&lt;/script&gt;
+
+&lt;!-- Navidad fija, pero se apaga sola el 6 de enero --&gt;
+&lt;script src="temporada.js"
+        data-tema="navidad"
+        data-desde="2026-11-25"
+        data-hasta="2027-01-06"
+        defer&gt;&lt;/script&gt;
+
+&lt;!-- Animación solo los primeros 20 segundos --&gt;
+&lt;script src="temporada.js" data-tema="auto"
+        data-duracion="20" defer&gt;&lt;/script&gt;
+
+// Cambiar fechas de un tema:
+navidad: { desde: [11, 20], hasta: [1, 7], … }
+
+// Controlarlo tú desde JS:
+Temporada.iniciar({ tema: 'navidad', hasta: '2027-01-06', duracion: 20 });
+Temporada.apagar();</code></pre></div>
+  </div>
+
+  <div class="step" id="paso-img">
+    <div><h3>Personajes, imágenes y vuelos de cada tema</h3>
+      <p>Los nombres de lugar son los mismos para todos los temas. Así marcas la página una sola vez y cada temporada pone sus propios personajes:</p>
+      <table class="stack">
+        <thead><tr><th>Lugar</th><th>Navidad</th><th>San Valentín</th><th>Halloween</th><th>Verano</th></tr></thead>
+        <tbody>
+          <tr><td>personaje</td><td>4 elfos, uno distinto en cada elemento (saluda)</td><td>Cupido (flota)</td><td>Calabaza con sombrero (tiembla y brilla)</td><td>Sol con gafas (se mece)</td></tr>
+          <tr><td>grupo</td><td>Pareja de elfos (baila)</td><td>Globos de corazón (flotan)</td><td>Fantasma (flota)</td><td>Tabla de surf (se mece)</td></tr>
+          <tr><td>asoma</td><td>Elfo y elfa</td><td>Cupido</td><td>Fantasma</td><td>Sol que sale</td></tr>
+          <tr><td>guirnalda</td><td>Roja y dorada</td><td>Rosas</td><td>Sin imagen</td><td>Hibiscos y plumerias</td></tr>
+          <tr><td>izquierda / derecha / abajo</td><td>Palmera, árbol, regalos</td><td>Globos a la derecha</td><td>Calabaza y fantasma</td><td>Palmera con hamaca, tabla, ola</td></tr>
+          <tr><td>Vuelo</td><td>Dos Santas que se turnan, con estela y regalos</td><td>Cupido soltando corazones</td><td>Tres murciélagos aleteando</td><td>Sin vuelo; suben burbujas</td></tr>
+        </tbody>
+      </table>
+      <p>Los nombres viejos siguen sirviendo: elfo = personaje, elfos = grupo, elfo-asoma = asoma, palmera = izquierda, arbol = derecha, regalos = abajo. Día de las Madres no tiene imágenes todavía, así que solo usa los dibujos SVG.</p>
+      <p>Las imágenes están en <b>temporada-img/</b> en <b>WebP transparente</b>. Separé los elfos del trío y los tres murciélagos para que cada uno se mueva solo. En total son unos 1.3 MB, pero cada visitante solo baja las del tema activo y únicamente cuando aparecen en pantalla.</p>
+      <p>Para cambiar una, guarda otra con el mismo nombre, recortada al borde del dibujo y no mucho más grande de lo que se ve. En Squoosh.app puedes convertir PNG a WebP con calidad 75 a 80.</p></div>
+    <div class="code"><button class="copy" type="button">Copiar</button><pre><code>&lt;!-- Imágenes en otra carpeta y vuelo cada 25 s --&gt;
+&lt;script src="/js/temporada.js"
+        data-tema="auto"
+        data-recursos="/img/temporada/"
+        data-santa="25"
+        defer&gt;&lt;/script&gt;
+
+// Sin vuelos:     data-santa="0"
+// Que pase ya:    Temporada.volar();
+
+// En cada tema:
+imagenes: {
+  personaje: ['elfo.webp', 'elfo-saluda.webp', 'elfa.webp'],
+  grupo: ['elfos.webp'], asoma: ['elfa.webp'],
+  izquierda: ['palmera.webp'], derecha: ['arbol.webp'],
+  abajo: ['regalos2.webp'], guirnalda: 'guirnalda.webp'
+},
+// Movimientos: hola, baile, flota, tiembla, gira,
+// ola, brisa, centelleo, salto
+mov: { personaje: 'hola', grupo: 'baile' },
+vuelo: {
+  imgs: [{ src: 'santa.webp', ancho: 520, alto: 258, w: 280 },
+         { src: 'santa2.webp', ancho: 560, alto: 265, w: 300 }],
+  soltar: 'regalos',        // o 'corazones' o null
+  chispas: ['#ffd166', '#fff3c4'],
+  bandada: false,           // true: todos juntos (murciélagos)
+  aleteo: false             // true: aletean
+}</code></pre></div>
+  </div>
+
+  <div class="step" id="paso4">
+    <div><h3>4. Crear un tema nuevo</h3>
+      <p>Copia un tema y cambia fechas, colores y dibujos. Partículas disponibles: <b>nieve</b>, <b>corazon</b>, <b>murcielago</b>, <b>hoja</b>, <b>burbuja</b> y <b>petalo</b>. Si dos temas se cruzan de fecha, gana el de rango más corto: por ejemplo, el 4 de julio le gana a Verano. El lazo y la mascota son SVG: puedes dibujarlos en Figma o Illustrator y pegar el código.</p>
+      <p>Ejemplo para el Día de la Independencia (4 de julio) o fiestas patronales.</p></div>
+    <div class="code"><button class="copy" type="button">Copiar</button><pre><code>Temporada.temas.julio4 = {
+  nombre: '4 de Julio', desde: [6, 28], hasta: [7, 5],
+  particula: 'petalo',
+  colores: ['#ffffff', '#e63946', '#1d3557'],
+  luces: ['#e63946', '#ffffff', '#457b9d'],
+  acento: '#e63946', borde: '#ffffff', icono: '★',
+  lazo: '&lt;svg viewBox="0 0 64 64"&gt;…&lt;/svg&gt;',
+  mascota: '&lt;svg viewBox="0 0 64 56"&gt;…&lt;/svg&gt;',
+  sello: 'linear-gradient(135deg,#457b9d,#1d3557)',
+  selloTinta: '#fff'
+};
+Temporada.iniciar({ tema: 'julio4' });</code></pre></div>
+  </div>
+
+  <div class="step" id="paso5">
+    <div><h3>5. Cómo funciona por dentro</h3>
+      <ul>
+        <li><b>Partículas:</b> un canvas fijo de pantalla completa. Cada copo tiene posición, velocidad y un vaivén con seno. Cuando sale por abajo, vuelve a nacer arriba, así nunca se crean objetos nuevos.</li>
+        <li><b>Adornos:</b> el script mete un &lt;span&gt; con el SVG dentro del elemento marcado y le pone position:relative si hace falta.</li>
+        <li><b>Movimiento:</b> todo es CSS con @keyframes, sin JavaScript. Dentro del SVG cada pieza (pierna, brazo, corazón, flor) lleva una clase como tmp-pierna o tmp-brazo, con transform-box:fill-box para que gire desde su propio punto de apoyo.</li>
+        <li><b>Borde de nieve:</b> un bloque blanco recortado con mask-image para que tenga goteos.</li>
+        <li><b>Colores:</b> variables CSS (--tmp-acento, --tmp-borde) que también puedes usar en tu propio CSS, por ejemplo para pintar precios.</li>
+      </ul></div>
+    <div class="code"><button class="copy" type="button">Copiar</button><pre><code>function cuadro() {
+  ctx.clearRect(0, 0, W, H);
+  for (const p of piezas) {
+    p.osc += 0.02;
+    p.x += Math.sin(p.osc) * 0.5;   // vaivén
+    p.y += p.vy;                     // caída
+    if (p.y &gt; H + 20) reiniciar(p);  // reciclar
+    dibujar(p);
+  }
+  requestAnimationFrame(cuadro);
+}
+
+/* Pierna que se mece desde la cadera */
+.tmp-pierna {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: tmp-pierna .9s ease-in-out infinite alternate;
+}
+@keyframes tmp-pierna {
+  from { transform: rotate(-18deg); }
+  to   { transform: rotate(18deg); }
+}
+
+/* Usar el color del tema en tu CSS */
+.precio { color: var(--tmp-acento, #1d3557); }</code></pre></div>
+  </div>
+</div></section>
+
+<section class="band" id="buenas" style="background:var(--card)"><div class="wrap">
+  <h2>Buenas prácticas que ya trae el script</h2>
+  <div class="tips">
+    <div class="tip"><h3>Reducir movimiento</h3><p>Si el visitante activó "reducir movimiento" en su teléfono, no caen partículas y los adornos se quedan quietos: el duende no se mueve, el lazo no se mece y el sello no late. Si cambia el ajuste con la página abierta, se respeta al momento.</p></div>
+    <div class="tip"><h3>Botón para apagar</h3><p>Un botón pequeño abajo a la izquierda apaga todo y lo recuerda en esa visita y las próximas. Con data-boton="no" lo escondes si el cliente no lo quiere.</p></div>
+    <div class="tip"><h3>Rendimiento</h3><p>40 partículas en escritorio y la mitad en móvil. Santa usa el mismo ciclo de animación que la nieve, con un tope de chispas y de regalos en pantalla. La animación se detiene cuando la pestaña no está visible. La resolución del canvas tiene un tope de 2x para no cargar el iPhone.</p></div>
+    <div class="tip"><h3>No estorba</h3><p>Todo usa pointer-events:none y aria-hidden: no tapa botones ni lo lee el lector de pantalla. Al imprimir, desaparece.</p></div>
+    <div class="tip"><h3>Medida</h3><p>Decora 2 o 3 cosas, no todas. El contenido importante (precios, botón de reservar) siempre tiene que leerse sin esfuerzo.</p></div>
+    <div class="tip"><h3>Antes de publicar</h3><p>Pruébalo en un iPhone real y en datos móviles. Revisa que los adornos no tapen el menú ni el botón de reservar en pantallas de 360 px.</p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">temporada.js es JavaScript puro, sin librerías, para usar en los sitios de tus clientes.</div></footer>
+
+<script src="temporada.js" data-tema="auto" data-santa="12" defer></script>
+<script>
+{
+  const estado = document.getElementById('estado');
+  const botones = [...document.querySelectorAll('.ctrl button')];
+  const PIE = { navidad: ['Felices fiestas', 'Horario especial del 24 al 31 de diciembre'], sanvalentin: ['Feliz día del amor', 'Regala un detallado a tu pareja'],
+    halloween: ['Feliz Halloween', 'Abierto hasta tarde el 31 de octubre'], madres: ['Feliz Día de las Madres', 'Certificados de regalo disponibles'],
+    verano: ['¡Feliz verano!', 'Protege la pintura del sol con cerámica'] };
+  function marcar(t) {
+    const tp = window.Temporada && Temporada.temaActual;
+    if (tp && PIE[tp]) { document.getElementById('pieT').textContent = PIE[tp][0]; document.getElementById('pieS').textContent = PIE[tp][1]; }
+    botones.forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'));
+    const tema = window.Temporada && Temporada.temaActual;
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    estado.textContent = tema
+      ? 'Tema activo: ' + Temporada.temas[tema].nombre + (t === 'auto' ? (/temporada=/.test(location.search) ? ' (forzado con ?temporada en el enlace)' : ' (escogido por la fecha de hoy)') : '') + (reducido ? '. Tu equipo pide menos movimiento, así que no caen partículas.' : '.')
+      : 'Hoy no cae en ninguna temporada, así que no se muestra nada.';
+  }
+  botones.forEach(b => b.addEventListener('click', () => {
+    try { localStorage.removeItem('temporada-apagada'); } catch (e) {}
+    if (b.dataset.t === 'santa') {
+      if (!Temporada.volar()) estado.textContent = 'Este tema no tiene vuelo. Prueba Navidad, San Valentín o Halloween.';
+      return;
+    }
+    if (b.dataset.t === 'fin') {
+      Temporada.iniciar({ tema: Temporada.temaActual || 'navidad', duracion: 8 });
+      marcar('fin');
+      estado.textContent = 'Mira la demo: en 8 segundos la nieve se desvanece y los adornos se quedan quietos.';
+      return;
+    }
+    Temporada.iniciar({ tema: b.dataset.t });
+    marcar(b.dataset.t);
+  }));
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => {
+    const txt = b.nextElementSibling.textContent;
+    navigator.clipboard.writeText(txt).then(() => { b.textContent = 'Copiado'; }, () => { b.textContent = 'Selecciona y copia'; });
+    setTimeout(() => { b.textContent = 'Copiar'; }, 1800);
+  }));
+  addEventListener('load', () => marcar('auto'));
+}
+</script>
+</body>
+</html>
