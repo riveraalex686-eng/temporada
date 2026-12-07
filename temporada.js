@@ -6,7 +6,7 @@
  *   <script src="temporada.js" data-tema="auto" defer></script>
  *
  * Marca los elementos que quieres decorar:
- *   data-temporada="lazo"     → lazo/adorno en la esquina superior derecha
+ *   data-temporada="lazo"     → lazo/adorno en la esquina superior derecha (Navidad y San Valentín: moño rojo)
  *   data-temporada="mascota"  → personaje sentado encima del elemento
  *   data-temporada="borde"    → capa arriba del elemento (nieve, goteo, encaje…)
  *   data-temporada="luces"    → hilera de luces arriba del elemento
@@ -53,7 +53,7 @@
       // Si hay varias imágenes para un mismo papel, cada elemento marcado recibe la siguiente
       imagenes: { personaje: ['elfo.webp', 'elfo-saluda.webp', 'elfa.webp', 'elfo-saco.webp'], grupo: ['elfos.webp'],
                   asoma: ['elfo-saluda.webp', 'elfa.webp'], izquierda: ['palmera.webp'], derecha: ['arbol.webp'],
-                  abajo: ['regalos2.webp', 'regalos.webp'], guirnalda: 'guirnalda.webp', luces: 'luces.webp' },
+                  abajo: ['regalos2.webp', 'regalos.webp'], guirnalda: 'guirnalda.webp', luces: 'luces.webp', lazo: 'mono-rojo.webp' },
       mov: { personaje: 'hola', grupo: 'baile', izquierda: 'brisa', derecha: 'centelleo', abajo: 'salto' },
       vuelo: { imgs: [{ src: 'santa.webp', ancho: 520, alto: 258, w: 280 }, { src: 'santa2.webp', ancho: 560, alto: 265, w: 300 }],
                soltar: 'regalos', chispas: ['#fff3c4', '#ffd166', '#ffe08a', '#ffffff'] }
@@ -67,7 +67,7 @@
       mascota: '<svg viewBox="0 0 64 80"><ellipse cx="32" cy="53" rx="20" ry="4" fill="rgba(0,0,0,.15)"/><path class="tmp-late" d="M22 46 C8 36 6 28 10 22 C14 16 20 18 22 24 C24 18 30 16 34 22 C38 28 36 36 22 46Z" fill="#ff8fa3"/><path class="tmp-late tmp-d2" d="M42 48 C28 38 26 28 30 22 C34 16 40 18 42 24 C44 18 50 16 54 22 C58 28 56 38 42 48Z" fill="#ff4d6d"/></svg>',
       sello: 'linear-gradient(135deg,#ff8fa3,#c9184a)', selloTinta: '#fff',
       imagenes: { personaje: ['cupido.webp'], grupo: ['globos.webp'], asoma: ['cupido.webp'], derecha: ['globos.webp'],
-                  guirnalda: 'rosas.webp' },
+                  guirnalda: 'rosas.webp', lazo: 'mono-rojo.webp' },
       mov: { personaje: 'flota', grupo: 'flota', derecha: 'flota' },
       vuelo: { imgs: [{ src: 'cupido.webp', ancho: 323, alto: 300, w: 140 }], soltar: 'corazones', chispas: ['#ffd6de', '#ff8fa3', '#ffffff'] }
     },
@@ -183,6 +183,7 @@
     '.tmp-ojos{animation:tmp-vela 1.8s steps(1) infinite}',
     '.tmp-d2{animation-delay:-.45s}.tmp-d3{animation-delay:-1.1s}.tmp-pierna.tmp-d2{animation-delay:-.9s}',
     '.tmp-lazo svg,.tmp-mascota svg{width:100%;height:100%;display:block}',
+    '.tmp-lazo-img{width:clamp(48px,8vw,68px);top:-30px;right:-22px}.tmp-lazo img{width:100%;height:100%;object-fit:contain;display:block}',
     '.tmp-borde{position:absolute;left:0;right:0;top:-3px;height:18px;pointer-events:none;z-index:2;background:var(--tmp-borde);border-top-left-radius:inherit;border-top-right-radius:inherit;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12));',
     '-webkit-mask:var(--tmp-mascara) repeat-x top/48px 18px;mask:var(--tmp-mascara) repeat-x top/48px 18px}',
     '.tmp-luces{position:absolute;left:8px;right:8px;top:-2px;height:22px;display:flex;justify-content:space-around;pointer-events:none;z-index:3;border-top:2px solid rgba(30,30,30,.55)}',
@@ -468,13 +469,14 @@
         var d = document.createElement('span'); d.className = clase + ' tmp-extra'; d.setAttribute('aria-hidden', 'true');
         if (html) d.innerHTML = html; el.appendChild(d); return d;
       }
-      if (tipos.indexOf('lazo') > -1) poner('tmp-lazo', T.lazo);
+      var IMG = T.imagenes || {};
+      // Si el tema trae imagen de lazo (moño rojo), se usa en vez del dibujo
+      if (tipos.indexOf('lazo') > -1) poner('tmp-lazo' + (IMG.lazo ? ' tmp-lazo-img' : ''), IMG.lazo ? '<img src="' + BASE + IMG.lazo + '" alt="" decoding="async" loading="lazy">' : T.lazo);
       if (tipos.indexOf('mascota') > -1) poner('tmp-mascota', T.mascota);
       if (tipos.indexOf('borde') > -1) poner('tmp-borde');
       if (tipos.indexOf('sello') > -1) poner('tmp-brillo-sello');
       if (tipos.indexOf('nieve') > -1) poner('tmp-nieve');
       if (tipos.indexOf('corona') > -1) poner('tmp-corona', T.corona ? coronaSVG() : T.lazo);
-      var IMG = T.imagenes || {};
       var MOV = T.mov || {}, hechos = {};
       tipos.forEach(function (tipo) {
         var papel = PAPELES[tipo], lista = papel && IMG[papel];
