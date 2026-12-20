@@ -26,3 +26,21 @@ Si un cambio rompe algo: en GitHub abre el historial del archivo y revierte el c
 ## Probar
 
 La demo está en https://riveraalex686-eng.github.io/temporada/ — añade `?temporada=halloween` (u otro tema) a la URL de cualquier web para ver un tema fuera de fecha.
+
+## Iconos de la barra de navegación
+
+En Navidad, los iconos de la barra (inicio, cuenta, carrito, menú, buscar, favoritos, avisos) se cambian por dibujos navideños
+originales: casita nevada, reno, carrito con regalos, bastones de caramelo, lupa con copo de nieve, bola del árbol y campana.
+Se ponen del mismo tamaño que el icono original, el texto y el globito del carrito no se tocan, y al terminar la temporada
+(o al apagar los efectos) vuelve el icono de siempre.
+
+Marca cada icono (el `svg`, `img` o `<i>`, o el `span` que lo envuelve):
+
+```html
+<a href="/"><svg data-temporada-icono="inicio">…</svg>Inicio</a>
+<a href="/cuenta"><svg data-temporada-icono="cuenta">…</svg>Cuenta</a>
+<a href="/carrito"><svg data-temporada-icono="carrito">…</svg><span class="badge">1</span>Carrito</a>
+```
+
+Nombres: `inicio`, `cuenta`, `carrito`, `menu`, `buscar`, `favoritos`, `avisos` (también sirven `home`, `user`, `cart`, `browse`, `search`, `wishlist`, `bell`).
+Los demás temas todavía no traen iconos: ahí el icono original se queda igual.
