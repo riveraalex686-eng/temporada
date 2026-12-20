@@ -21,6 +21,10 @@
  *               alias: "palmera" = izquierda, "arbol" = derecha, "regalos" = abajo
  *   (se pueden combinar: data-temporada="lazo borde")
  *
+ * Iconos de la barra de navegación (cambian por los del tema mientras dure; hoy: Navidad):
+ *   data-temporada-icono="inicio|cuenta|carrito|menu|buscar|favoritos|avisos"  (alias: home, user, cart, browse, search…)
+ *   Va en el icono mismo (svg, img, <i>) o en el span que lo envuelve; el texto y el globito del carrito no se tocan.
+ *
  * Opciones en la etiqueta <script>:
  *   data-tema="auto|navidad|sanvalentin|halloween|madres|verano|ninguno"
  *   data-particulas="40"      → cantidad máxima en escritorio (móvil usa la mitad)
@@ -245,6 +249,14 @@
     '@keyframes tmp-brillo{0%,100%{opacity:1;transform:rotate(-8deg)}50%{opacity:.3;box-shadow:none;transform:rotate(8deg)}}',
     '@media (prefers-reduced-motion:reduce){.tmp-lazo,.tmp-mascota svg,.tmp-mascota svg *,.tmp-luces i,.tmp-on[data-temporada~="sello"],.tmp-corona,.tmp-img img,.tmp-guirnalda,.tmp-luces-img{animation:none!important}.tmp-brillo-sello{display:none}.tmp-asoma img{transform:translateY(8%)}}',
     '.tmp-quieto .tmp-corona,.tmp-quieto .tmp-img img,.tmp-quieto .tmp-guirnalda,.tmp-quieto .tmp-luces-img,.tmp-quieto .tmp-lazo,.tmp-quieto .tmp-mascota svg,.tmp-quieto .tmp-mascota svg *,.tmp-quieto .tmp-luces i,.tmp-quieto .tmp-on[data-temporada~="sello"],.tmp-quieto .tmp-brillo-sello{animation-play-state:paused!important}',
+    // Iconos de la barra: el original queda oculto solo a la vista; el del tema entra con un saltito y se menea al pasar el ratón
+    '.tmp-icono{display:inline-block;vertical-align:middle;flex:none;pointer-events:none;animation:tmp-icono-entra .5s cubic-bezier(.3,1.6,.5,1) both}',
+    '.tmp-icono svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 90%}',
+    ':hover>.tmp-icono svg,:focus-visible>.tmp-icono svg{animation:tmp-icono-meneo .7s ease-in-out}',
+    '.tmp-icono-oculto{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;border:0!important;white-space:nowrap!important}',
+    '@keyframes tmp-icono-entra{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}',
+    '@keyframes tmp-icono-meneo{0%,100%{transform:none}25%{transform:rotate(-10deg) scale(1.08)}60%{transform:rotate(8deg) scale(1.08)}}',
+    '@media (prefers-reduced-motion:reduce){.tmp-icono,.tmp-icono svg{animation:none!important}}',
     '@media print{.tmp-capa,.tmp-img,.tmp-santa,.tmp-corona,.tmp-nieve,.tmp-lazo,.tmp-mascota,.tmp-borde,.tmp-luces,.tmp-boton{display:none!important}}'
   ].join('\n');
 
@@ -502,9 +514,98 @@
     clearTimeout(relojSanta); quitarSanta(); chispas = []; caen = [];
     removeEventListener('resize', medir); document.removeEventListener('visibilitychange', alCambiarVisibilidad);
     document.querySelectorAll('.tmp-extra').forEach(function (n) { n.remove(); });
+    document.querySelectorAll('.tmp-icono-oculto').forEach(function (n) { n.classList.remove('tmp-icono-oculto'); });
     document.querySelectorAll('.tmp-on').forEach(function (n) { n.classList.remove('tmp-on', 'tmp-pos'); });
     document.documentElement.removeAttribute('data-tema-temporada');
     document.documentElement.classList.remove('tmp-quieto'); clearTimeout(relojFin);
+  }
+
+  /* ---------- 5b. Iconos de la barra de navegación ---------- */
+  // Marca el icono (svg, img, <i> o el span que lo envuelve) con data-temporada-icono="nombre".
+  // Mientras el tema esté activo se esconde y en su lugar sale el dibujo del tema, del mismo tamaño.
+  // Nombres: inicio, cuenta, carrito, menu, buscar, favoritos, avisos (alias en inglés: home, user, cart…)
+  var NOMBRES_ICONO = { inicio: 'inicio', home: 'inicio', casa: 'inicio', cuenta: 'cuenta', perfil: 'cuenta', usuario: 'cuenta', user: 'cuenta', you: 'cuenta',
+                        carrito: 'carrito', cart: 'carrito', compras: 'carrito', menu: 'menu', browse: 'menu', categorias: 'menu',
+                        buscar: 'buscar', search: 'buscar', favoritos: 'favoritos', favorito: 'favoritos', fav: 'favoritos', wishlist: 'favoritos',
+                        avisos: 'avisos', notificaciones: 'avisos', alertas: 'avisos', bell: 'avisos' };
+  var L = ' stroke="#1d2433" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+  function svg48(cuerpo) { return '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">' + cuerpo + '</svg>'; }
+  function acebo(x, y, s) { // ramita de acebo: dos hojas y tres bayas
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')"><path d="M0 0 C-4 -5 -10 -4 -12 0 C-9 -1 -7 2 -4 1 C-3 3 -1 2 0 0Z M0 0 C4 -5 10 -4 12 0 C9 -1 7 2 4 1 C3 3 1 2 0 0Z" fill="#2d6a4f" stroke="#1d2433" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<circle cx="-1.8" cy="-1.5" r="2" fill="#e63946" stroke="#1d2433" stroke-width="1"/><circle cx="1.8" cy="-1.5" r="2" fill="#e63946" stroke="#1d2433" stroke-width="1"/><circle cx="0" cy="-4" r="2" fill="#e63946" stroke="#1d2433" stroke-width="1"/></g>';
+  }
+  function bastonesSVG() { // menú "hamburguesa": tres bastones de caramelo
+    var h = '';
+    [9, 20.5, 32].forEach(function (y) {
+      var rayas = '';
+      for (var x = 8; x + 7 <= 42; x += 7.5) rayas += '<path d="M' + x + ' ' + (y + 7) + ' L' + (x + 3.5) + ' ' + y + ' H' + (x + 7) + ' L' + (x + 3.5) + ' ' + (y + 7) + 'Z" fill="#e63946"/>';
+      h += '<rect x="5" y="' + y + '" width="38" height="7" rx="3.5" fill="#fff"/>' + rayas + '<rect x="5" y="' + y + '" width="38" height="7" rx="3.5" fill="none"' + L + '/>';
+    });
+    return svg48(h + acebo(10, 9, 0.7));
+  }
+  var ICONOS = {
+    navidad: {
+      // Casita con techo nevado, chimenea, ventana encendida y corona en la puerta
+      inicio: svg48('<rect x="30" y="9" width="6" height="11" fill="#8d5a3b"' + L + '/><rect x="29" y="7" width="8" height="3.4" rx="1.7" fill="#fff"' + L + ' stroke-width="1.6"/>' +
+        '<path d="M9 23 V42 H39 V23" fill="#f3e2c3"' + L + '/><path d="M4 25 L24 7 L44 25Z" fill="#c1121f"' + L + '/>' +
+        '<path d="M9.5 20 L24 7 L38.5 20 C37 23 34.5 22.5 33.5 20.2 C32 22.8 29 22.6 28 19.8 C26.5 22.4 23 22.4 22 19.8 C20.5 22.8 17.2 22.4 16.2 20.2 C14.6 22.8 11 22.8 9.5 20Z" fill="#fff"' + L + ' stroke-width="1.6"/>' +
+        '<path d="M19 42 V33 a5 5 0 0 1 10 0 V42" fill="#a4161a"' + L + '/><circle cx="24" cy="34" r="2.6" fill="none" stroke="#2d6a4f" stroke-width="2"/>' +
+        '<rect x="31" y="27" width="5.5" height="5.5" rx="1" fill="#ffd166"' + L + ' stroke-width="1.6"/><rect x="11.5" y="27" width="5.5" height="5.5" rx="1" fill="#ffd166"' + L + ' stroke-width="1.6"/>'),
+      // Cara de reno con nariz roja y bufanda
+      cuenta: svg48('<path d="M17.5 15 C14 11 13 7 14 3 M15 10 C11.5 9.5 9.5 7.5 8.5 4.5 M30.5 15 C34 11 35 7 34 3 M33 10 C36.5 9.5 38.5 7.5 39.5 4.5" fill="none" stroke="#7a4b2a" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<ellipse cx="12.5" cy="20" rx="4.5" ry="2.6" transform="rotate(-25 12.5 20)" fill="#b07a4f"' + L + ' stroke-width="1.6"/><ellipse cx="35.5" cy="20" rx="4.5" ry="2.6" transform="rotate(25 35.5 20)" fill="#b07a4f"' + L + ' stroke-width="1.6"/>' +
+        '<path d="M14 36 Q24 41.5 34 36 L34 41 Q24 46.5 14 41Z" fill="#2d6a4f"' + L + ' stroke-width="1.8"/>' +
+        '<ellipse cx="24" cy="25" rx="10" ry="11.5" fill="#b07a4f"' + L + '/><ellipse cx="24" cy="31" rx="6.8" ry="5.2" fill="#e8c9a4"/>' +
+        '<circle cx="20" cy="23" r="1.7" fill="#1d2433"/><circle cx="28" cy="23" r="1.7" fill="#1d2433"/><circle cx="20.6" cy="22.4" r=".55" fill="#fff"/><circle cx="28.6" cy="22.4" r=".55" fill="#fff"/>' +
+        '<circle cx="24" cy="28.6" r="3.3" fill="#e63946"' + L + ' stroke-width="1.4"/><circle cx="23" cy="27.6" r=".9" fill="#fff" opacity=".85"/>' +
+        '<path d="M21.5 33.3 Q24 35 26.5 33.3" fill="none" stroke="#1d2433" stroke-width="1.3" stroke-linecap="round"/>'),
+      // Carrito con regalos asomando y nieve en el asa
+      carrito: svg48('<rect x="15" y="6" width="11" height="11" rx="1" fill="#e63946"' + L + ' stroke-width="1.8"/><path d="M20.5 6 V17" stroke="#ffd166" stroke-width="2.2"/>' +
+        '<rect x="26" y="3" width="10" height="14" rx="1" fill="#2d6a4f"' + L + ' stroke-width="1.8"/><path d="M31 3 V17" stroke="#fff" stroke-width="2.2"/>' +
+        '<path d="M31 3 C28 0 26 1 27 3 M31 3 C34 0 36 1 35 3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M11 14 H43 L39 30 H14.6Z" fill="#dfe8f1"' + L + '/><path d="M18 18 L19 26 M24 18 V26 M30 18 V26 M36 18 L35 26" stroke="#9fb0c3" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M3 8 H8.6 L14.6 30 L13 35 H38" fill="none"' + L + ' stroke-width="2.6"/>' +
+        '<path d="M2.5 8 C2.5 5.4 4.5 5 5.6 6 C6.4 4.6 9 4.8 9.2 7 C9.4 9 3 9.6 2.5 8Z" fill="#fff"' + L + ' stroke-width="1.4"/>' +
+        '<circle cx="17" cy="40" r="3.2" fill="#c1121f"' + L + '/><circle cx="35" cy="40" r="3.2" fill="#c1121f"' + L + '/>'),
+      menu: bastonesSVG(),
+      // Lupa con copo de nieve
+      buscar: svg48('<path d="M29.5 29.5 L41 41" stroke="#1d2433" stroke-width="8.4" stroke-linecap="round"/><path d="M29.5 29.5 L41 41" stroke="#c1121f" stroke-width="4.6" stroke-linecap="round"/>' +
+        '<circle cx="20" cy="20" r="12.5" fill="#e8f4ff"' + L + ' stroke-width="2.6"/>' +
+        '<g stroke="#4c9fd8" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M20 12 V28 M13.1 16 L26.9 24 M13.1 24 L26.9 16"/><path d="M17.8 13.4 L20 15.4 L22.2 13.4 M17.8 26.6 L20 24.6 L22.2 26.6"/></g>' +
+        '<path d="M12.5 16 C13.5 13 15.5 11.4 17.5 10.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'),
+      // Bola de árbol con corazón
+      favoritos: svg48('<path d="M24 2.5 a2.6 2.6 0 1 1 0.01 0" fill="none" stroke="#1d2433" stroke-width="1.6"/><rect x="19.5" y="7" width="9" height="5.5" rx="1.2" fill="#ffd166"' + L + ' stroke-width="1.8"/>' +
+        '<circle cx="24" cy="28" r="15" fill="#c1121f"' + L + '/><path d="M9.6 24 Q24 29 38.4 24" fill="none" stroke="#ffd166" stroke-width="2" stroke-dasharray="1 3.4" stroke-linecap="round"/>' +
+        '<path d="M24 37 C17 32 16 28.5 18 26.3 C19.8 24.3 22.6 25 24 27.4 C25.4 25 28.2 24.3 30 26.3 C32 28.5 31 32 24 37Z" fill="#fff"/>' +
+        '<ellipse cx="17" cy="21" rx="3.2" ry="2" transform="rotate(-35 17 21)" fill="#fff" opacity=".55"/>'),
+      // Campana dorada con acebo
+      avisos: svg48('<path d="M24 9 C15.5 9 12.5 16 12.5 23.5 V31 L8 36.5 H40 L35.5 31 V23.5 C35.5 16 32.5 9 24 9Z" fill="#ffd166"' + L + '/>' +
+        '<path d="M16.5 23 C16.5 17.5 18.5 14 21.5 12.8" fill="none" stroke="#fff3c4" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M10.5 33.5 H37.5" stroke="#e0a800" stroke-width="2"/><circle cx="24" cy="40.5" r="3.4" fill="#c1121f"' + L + ' stroke-width="1.8"/>' + acebo(24, 10, 0.85))
+    }
+  };
+  Object.keys(ICONOS).forEach(function (t) { if (TEMAS[t]) TEMAS[t].iconos = ICONOS[t]; });
+
+  function ponerIconos() {
+    var lista = ICONOS[Temporada.temaActual];
+    if (!lista) return;
+    document.querySelectorAll('[data-temporada-icono]').forEach(function (el, n) {
+      var dibujo = lista[NOMBRES_ICONO[(el.getAttribute('data-temporada-icono') || '').toLowerCase().trim()]];
+      if (!dibujo) return;
+      var r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      var w = r.width || parseFloat(cs.fontSize) * 1.5 || 24, h = r.height || w;
+      var lado = Math.max(16, Math.min(Math.max(w, h), 96));
+      var d = document.createElement('span');
+      d.className = 'tmp-icono tmp-extra'; d.setAttribute('aria-hidden', 'true');
+      d.style.width = d.style.height = lado + 'px';
+      d.style.animationDelay = (n * 0.08).toFixed(2) + 's';
+      if (cs.display === 'block' || cs.display === 'flex' || cs.display === 'grid') d.style.display = 'block';
+      if (cs.display === 'block') { d.style.marginLeft = cs.marginLeft; d.style.marginRight = cs.marginRight; }
+      d.innerHTML = dibujo;
+      // El icono original se esconde (sigue en el código para lectores de pantalla y se recupera al apagar)
+      el.parentNode.insertBefore(d, el);
+      el.classList.add('tmp-icono-oculto');
+    });
   }
 
   /* ---------- 6. Botón para apagar / encender ---------- */
@@ -533,7 +634,7 @@
       if (!this.temaActual) { if (boton) { boton.remove(); boton = null; } return; }
       T = TEMAS[this.temaActual];
       ponerCSS();
-      if (!apagadoPorUsuario()) { decorar(); iniciarParticulas(); programarFin(parseFloat(op.duracion != null ? op.duracion : ds.duracion)); }
+      if (!apagadoPorUsuario()) { decorar(); ponerIconos(); iniciarParticulas(); programarFin(parseFloat(op.duracion != null ? op.duracion : ds.duracion)); }
       pintarBoton(apagadoPorUsuario());
     },
     apagar: function () { guardado(CLAVE, '1'); limpiar(); pintarBoton(true); },
