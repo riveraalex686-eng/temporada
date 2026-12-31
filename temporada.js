@@ -72,7 +72,8 @@
                   izquierda: ['fuego-azul.webp'], derecha: ['fuego-rosa.webp'], abajo: ['ano-2027.webp'] },
       mov: { personaje: 'centelleo', grupo: 'centelleo', izquierda: 'estalla', derecha: 'estalla', abajo: 'centelleo' },
       // fuegos: en vez de cruzar la pantalla, suben cohetes y estallan. "cada" = segundos si la web no pone data-santa
-      vuelo: { fuegos: true, cada: 9, imgs: [{ src: 'fuego-dorado.webp' }, { src: 'fuego-azul.webp' }, { src: 'fuego-rosa.webp' }],
+      // letreros: "Feliz Año Nuevo" en grande sobre la página con la primera tanda y luego cada tres
+      vuelo: { fuegos: true, cada: 9, letreros: ['letrero-dorado-grande.webp', 'letrero-plata-grande.webp', 'letrero-rosa-grande.webp'], imgs: [{ src: 'fuego-dorado.webp' }, { src: 'fuego-azul.webp' }, { src: 'fuego-rosa.webp' }],
                chispas: ['#fff3c4', '#ffd166', '#ffe08a', '#ffffff'] }
     },
     sanvalentin: {
@@ -240,6 +241,8 @@
     // Año Nuevo: el 2027 es ancho, así que va más bajito que un personaje
     '[data-tema-temporada="anonuevo"] .tmp-elfo img{height:clamp(26px,3.6vw,42px)}',
     '.tmp-fuego{position:fixed;z-index:9991;pointer-events:none;animation:tmp-fuego 2.3s ease-out both}',
+    '.tmp-saludo{position:fixed;z-index:9992;pointer-events:none;box-sizing:border-box;left:50%;top:44%;width:min(92vw,820px);padding:clamp(34px,7vw,80px) clamp(16px,5vw,70px);height:auto;max-width:none;background:radial-gradient(closest-side,rgba(8,12,30,.82),rgba(8,12,30,.6) 55%,rgba(8,12,30,0));animation:tmp-letrero 5.2s ease-out both}',
+    '@keyframes tmp-letrero{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.06);opacity:1}18%,84%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.04);opacity:0}}',
     '@keyframes tmp-fuego{0%{transform:scale(.06);opacity:0}10%{opacity:1}45%{transform:scale(1);opacity:.95}100%{transform:scale(1.06) translateY(5%);opacity:0}}',
     '@keyframes tmp-estalla{0%{transform:scale(.08);opacity:0}8%{opacity:1}35%,70%{transform:scale(1);opacity:1}92%,100%{transform:scale(1.04) translateY(4%);opacity:0}}',
     '.tmp-aleteo{animation:tmp-aleteo .26s ease-in-out infinite alternate}',
@@ -272,7 +275,7 @@
     '@keyframes tmp-brillo{0%,100%{opacity:1;transform:rotate(-8deg)}50%{opacity:.3;box-shadow:none;transform:rotate(8deg)}}',
     '@media (prefers-reduced-motion:reduce){.tmp-lazo,.tmp-mascota svg,.tmp-mascota svg *,.tmp-luces i,.tmp-on[data-temporada~="sello"],.tmp-corona,.tmp-img img,.tmp-guirnalda,.tmp-luces-img{animation:none!important}.tmp-brillo-sello{display:none}.tmp-asoma img{transform:translateY(8%)}}',
     '.tmp-quieto .tmp-corona,.tmp-quieto .tmp-img img,.tmp-quieto .tmp-guirnalda,.tmp-quieto .tmp-luces-img,.tmp-quieto .tmp-lazo,.tmp-quieto .tmp-mascota svg,.tmp-quieto .tmp-mascota svg *,.tmp-quieto .tmp-luces i,.tmp-quieto .tmp-on[data-temporada~="sello"],.tmp-quieto .tmp-brillo-sello{animation-play-state:paused!important}',
-    '@media print{.tmp-capa,.tmp-img,.tmp-santa,.tmp-fuego,.tmp-corona,.tmp-nieve,.tmp-lazo,.tmp-mascota,.tmp-borde,.tmp-luces,.tmp-boton{display:none!important}}'
+    '@media print{.tmp-capa,.tmp-img,.tmp-santa,.tmp-fuego,.tmp-saludo,.tmp-corona,.tmp-nieve,.tmp-lazo,.tmp-mascota,.tmp-borde,.tmp-luces,.tmp-boton{display:none!important}}'
   ].join('\n');
 
   // Forma del borde superior (capa de nieve / goteo). SVG como máscara: el color lo pone --tmp-borde.
@@ -421,11 +424,11 @@
   }
   function quitarSanta() {
     vuelan.forEach(function (s) { s.el.remove(); }); vuelan = [];
-    fuegos.forEach(function (f) { f.remove(); }); fuegos = []; cohetes = [];
+    fuegos.forEach(function (f) { f.remove(); }); fuegos = []; cohetes = []; clearTimeout(relojLetrero);
   }
 
   /* Fuegos artificiales (Año Nuevo): tandas de cohetes que suben con estela y abren la imagen al llegar */
-  var cohetes = [], fuegos = [];
+  var cohetes = [], fuegos = [], relojLetrero = 0;
   function lanzarFuegos(V, movil) {
     var n = movil ? 2 : 3, giro = cuentaVuelo++;
     for (var i = 0; i < n; i++) {
@@ -433,6 +436,11 @@
       new Image().src = BASE + im.src; // precarga mientras sube el cohete
       // cada cohete en su franja, para que no estallen uno encima de otro
       cohetes.push({ x: W * (i + 0.25 + Math.random() * 0.5) / n, y: H + 10, meta: H * (0.16 + Math.random() * 0.24), espera: i * 42, w: w, src: im.src });
+    }
+    // va con reloj y no con los cuadros, para que salga también en equipos lentos
+    if (V.letreros && giro % 3 === 0) {
+      var letrero = V.letreros[(giro / 3) % V.letreros.length]; new Image().src = BASE + letrero;
+      relojLetrero = setTimeout(function () { if (capa) ponerEfecto('tmp-saludo', letrero); }, 900);
     }
     programarSanta(false);
   }
@@ -447,10 +455,14 @@
     }
   }
   function estallar(c) {
-    var el = new Image(); el.alt = ''; el.className = 'tmp-fuego'; el.setAttribute('aria-hidden', 'true');
+    var el = ponerEfecto('tmp-fuego', c.src);
     el.style.width = c.w + 'px'; el.style.left = Math.max(0, Math.min(W - c.w, c.x - c.w / 2)) + 'px'; el.style.top = (c.y - c.w / 2) + 'px';
+  }
+  function ponerEfecto(clase, src) { // imagen fija que se anima una vez y se quita sola
+    var el = new Image(); el.alt = ''; el.className = clase; el.setAttribute('aria-hidden', 'true');
     el.addEventListener('animationend', function () { el.remove(); fuegos = fuegos.filter(function (f) { return f !== el; }); });
-    el.src = BASE + c.src; fuegos.push(el); document.body.appendChild(el);
+    el.src = BASE + src; fuegos.push(el); document.body.appendChild(el);
+    return el;
   }
   function moverSanta() {
     var V = T.vuelo, fuera = 0;
