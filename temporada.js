@@ -22,12 +22,12 @@
  *   (se pueden combinar: data-temporada="lazo borde")
  *
  * Opciones en la etiqueta <script>:
- *   data-tema="auto|navidad|sanvalentin|halloween|madres|verano|ninguno"
+ *   data-tema="auto|navidad|sanvalentin|halloween|madres|verano|anonuevo|ninguno"
  *   data-particulas="40"      → cantidad máxima en escritorio (móvil usa la mitad)
  *   data-boton="si|no"        → botón flotante para apagar los efectos
  *   data-desde="2026-11-25"   → (opcional) no empieza antes de este día
  *   data-hasta="2027-01-06"   → (opcional) se apaga solo después de este día, aunque el tema sea fijo
- *   data-santa="18"           → segundos entre cada vuelo (Santa, cupido o murciélagos). "0" lo apaga
+ *   data-santa="18"           → segundos entre cada vuelo (Santa, cupido, murciélagos o fuegos artificiales). "0" lo apaga
  *   data-recursos="/img/temporada/" → carpeta de las imágenes (por defecto, temporada-img/ junto al script)
  *   data-duracion="20"        → (opcional) segundos de animación por visita; luego la nieve se desvanece
  *                               y los adornos se quedan quietos
@@ -57,6 +57,23 @@
       mov: { personaje: 'hola', grupo: 'baile', izquierda: 'brisa', derecha: 'centelleo', abajo: 'salto' },
       vuelo: { imgs: [{ src: 'santa.webp', ancho: 520, alto: 258, w: 280 }, { src: 'santa2.webp', ancho: 560, alto: 265, w: 300 }],
                soltar: 'regalos', chispas: ['#fff3c4', '#ffd166', '#ffe08a', '#ffffff'] }
+    },
+    // Los diseños dicen 2027: "soloFechas" lo limita a ese año, no se repite como los demás.
+    anonuevo: {
+      nombre: 'Año Nuevo 2027', desde: [12, 31], hasta: [1, 3], soloFechas: ['2026-12-31', '2027-01-03'],
+      particula: 'confeti', colores: ['#f1c453', '#d4a017', '#e8b4a8', '#3a6ff0', '#dfe5ee'],
+      luces: ['#ffd166', '#ffffff', '#e8a598', '#4c7dff'],
+      acento: '#b8860b', borde: '#f1d483', icono: '🎆',
+      lazo: '<svg viewBox="0 0 64 64"><path d="M32 30 C18 12 4 16 8 28 C11 37 24 36 32 30Z" fill="#e0ac2b"/><path d="M32 30 C46 12 60 16 56 28 C53 37 40 36 32 30Z" fill="#e0ac2b"/><path d="M30 31 L20 58 L26 54 L30 60 L33 33Z" fill="#b07d12"/><path d="M34 31 L44 56 L38 53 L35 60 L31 33Z" fill="#b07d12"/><circle cx="32" cy="30" r="6" fill="#c8921a"/><path d="M14 22 C18 20 24 22 28 27" stroke="#fff0bd" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+      mascota: '<svg viewBox="0 0 64 80"><ellipse cx="32" cy="53" rx="21" ry="3.5" fill="rgba(0,0,0,.18)"/><g transform="rotate(-10 24 36)"><path d="M17 14 H31 L29 30 C28 36 20 36 19 30Z" fill="#fff" fill-opacity=".55" stroke="#c9d3e0"/><path d="M18 20 H30 L29 30 C28 35 20 35 19 30Z" fill="#f6c945"/><path d="M24 35 V50 M18 51 H30" stroke="#c9d3e0" stroke-width="2.5" stroke-linecap="round"/></g><g transform="rotate(10 40 36)"><path d="M33 14 H47 L45 30 C44 36 36 36 35 30Z" fill="#fff" fill-opacity=".55" stroke="#c9d3e0"/><path d="M34 20 H46 L45 30 C44 35 36 35 35 30Z" fill="#f6c945"/><path d="M40 35 V50 M34 51 H46" stroke="#c9d3e0" stroke-width="2.5" stroke-linecap="round"/></g><g class="tmp-ojos"><path d="M32 1 L34 7 L40 9 L34 11 L32 17 L30 11 L24 9 L30 7Z" fill="#ffd166"/></g></svg>',
+      sello: 'linear-gradient(135deg,#ffe9a8,#c8921a)', selloTinta: '#3d2b00',
+      imagenes: { personaje: ['ano-2027.webp'], grupo: ['letrero-dorado.webp', 'letrero-plata.webp', 'letrero-rosa.webp'],
+                  asoma: ['fuego-dorado.webp', 'fuego-azul.webp', 'fuego-rosa.webp'],
+                  izquierda: ['fuego-azul.webp'], derecha: ['fuego-rosa.webp'], abajo: ['ano-2027.webp'] },
+      mov: { personaje: 'centelleo', grupo: 'centelleo', izquierda: 'estalla', derecha: 'estalla', abajo: 'centelleo' },
+      // fuegos: en vez de cruzar la pantalla, suben cohetes y estallan. "cada" = segundos si la web no pone data-santa
+      vuelo: { fuegos: true, cada: 9, imgs: [{ src: 'fuego-dorado.webp' }, { src: 'fuego-azul.webp' }, { src: 'fuego-rosa.webp' }],
+               chispas: ['#fff3c4', '#ffd166', '#ffe08a', '#ffffff'] }
     },
     sanvalentin: {
       nombre: 'San Valentín', desde: [2, 1], hasta: [2, 15],
@@ -119,6 +136,10 @@
   function guardado(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 
   function enRango(t, hoy) {
+    if (t.soloFechas) { // tema de un año concreto: fechas completas, con el último día incluido
+      var dia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+      return dia >= leerFecha(t.soloFechas[0]) && dia <= leerFecha(t.soloFechas[1]);
+    }
     var n = (hoy.getMonth() + 1) * 100 + hoy.getDate();
     var a = t.desde[0] * 100 + t.desde[1], b = t.hasta[0] * 100 + t.hasta[1];
     return a <= b ? (n >= a && n <= b) : (n >= a || n <= b);
@@ -215,6 +236,12 @@
     '.tmp-a-tiembla{transform-origin:50% 100%;animation:tmp-tiembla 2.4s ease-in-out infinite}',
     '.tmp-a-gira{animation:tmp-sol 6s ease-in-out infinite}',
     '.tmp-a-ola{transform-origin:50% 100%;animation:tmp-ola 3s ease-in-out infinite}',
+    '.tmp-a-estalla{animation:tmp-estalla 4.4s ease-out infinite}.tmp-arbol .tmp-a-estalla{animation-delay:-2.2s}',
+    // Año Nuevo: el 2027 es ancho, así que va más bajito que un personaje
+    '[data-tema-temporada="anonuevo"] .tmp-elfo img{height:clamp(26px,3.6vw,42px)}',
+    '.tmp-fuego{position:fixed;z-index:9991;pointer-events:none;animation:tmp-fuego 2.3s ease-out both}',
+    '@keyframes tmp-fuego{0%{transform:scale(.06);opacity:0}10%{opacity:1}45%{transform:scale(1);opacity:.95}100%{transform:scale(1.06) translateY(5%);opacity:0}}',
+    '@keyframes tmp-estalla{0%{transform:scale(.08);opacity:0}8%{opacity:1}35%,70%{transform:scale(1);opacity:1}92%,100%{transform:scale(1.04) translateY(4%);opacity:0}}',
     '.tmp-aleteo{animation:tmp-aleteo .26s ease-in-out infinite alternate}',
     '.tmp-gira{transform-origin:50% 50%;animation:tmp-rueda 3s linear infinite}',
     '@keyframes tmp-salto{0%,70%,100%{transform:translateY(0)}78%{transform:translateY(-12%) rotate(-2deg)}86%{transform:translateY(0)}92%{transform:translateY(-5%)}}',
@@ -245,7 +272,7 @@
     '@keyframes tmp-brillo{0%,100%{opacity:1;transform:rotate(-8deg)}50%{opacity:.3;box-shadow:none;transform:rotate(8deg)}}',
     '@media (prefers-reduced-motion:reduce){.tmp-lazo,.tmp-mascota svg,.tmp-mascota svg *,.tmp-luces i,.tmp-on[data-temporada~="sello"],.tmp-corona,.tmp-img img,.tmp-guirnalda,.tmp-luces-img{animation:none!important}.tmp-brillo-sello{display:none}.tmp-asoma img{transform:translateY(8%)}}',
     '.tmp-quieto .tmp-corona,.tmp-quieto .tmp-img img,.tmp-quieto .tmp-guirnalda,.tmp-quieto .tmp-luces-img,.tmp-quieto .tmp-lazo,.tmp-quieto .tmp-mascota svg,.tmp-quieto .tmp-mascota svg *,.tmp-quieto .tmp-luces i,.tmp-quieto .tmp-on[data-temporada~="sello"],.tmp-quieto .tmp-brillo-sello{animation-play-state:paused!important}',
-    '@media print{.tmp-capa,.tmp-img,.tmp-santa,.tmp-corona,.tmp-nieve,.tmp-lazo,.tmp-mascota,.tmp-borde,.tmp-luces,.tmp-boton{display:none!important}}'
+    '@media print{.tmp-capa,.tmp-img,.tmp-santa,.tmp-fuego,.tmp-corona,.tmp-nieve,.tmp-lazo,.tmp-mascota,.tmp-borde,.tmp-luces,.tmp-boton{display:none!important}}'
   ].join('\n');
 
   // Forma del borde superior (capa de nieve / goteo). SVG como máscara: el color lo pone --tmp-borde.
@@ -310,6 +337,9 @@
         ctx.beginPath(); ctx.moveTo(0, -s * 1.6); ctx.quadraticCurveTo(s * 1.2, 0, 0, s * 1.6); ctx.quadraticCurveTo(-s * 1.2, 0, 0, -s * 1.6); ctx.fill();
         ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(0, -s * 1.5); ctx.lineTo(0, s * 1.9); ctx.stroke();
         break;
+      case 'confeti': // papelito que gira: el ancho se encoge y se estira
+        ctx.scale(Math.cos(p.t * 0.06), 1); ctx.fillRect(-s * 0.9, -s * 0.55, s * 1.8, s * 1.1);
+        break;
       default: // pétalo
         ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.55, 0, 0, 6.283); ctx.fill();
     }
@@ -345,6 +375,7 @@
       dibujar(p);
     }
     if (vuelan.length) moverSanta();
+    if (cohetes.length) moverCohetes();
     if (chispas.length || caen.length) dibujarExtras();
     rafId = requestAnimationFrame(cuadro);
   }
@@ -366,13 +397,14 @@
   }
   function programarSanta(primera) {
     clearTimeout(relojSanta);
-    var cada = parseFloat(ds.santa == null ? '18' : ds.santa);
+    var cada = parseFloat(ds.santa == null ? (T && T.vuelo && T.vuelo.cada || '18') : ds.santa);
     if (!T || !T.vuelo || !capa || !(cada > 0)) return;
     relojSanta = setTimeout(lanzarSanta, primera ? 2500 : cada * 1000);
   }
   function lanzarSanta() {
     if (!capa || vuelan.length || !T.vuelo) return;
     var V = T.vuelo, movil = innerWidth < 768;
+    if (V.fuegos) { lanzarFuegos(V, movil); return; }
     var lista = V.bandada ? V.imgs : [V.imgs[cuentaVuelo++ % V.imgs.length]]; // bandada: todos juntos; si no, uno distinto cada vez
     santaDir = -santaDir; // alterna: una vez de izquierda a derecha, la próxima al revés
     var y0 = H * (0.1 + Math.random() * 0.28);
@@ -387,7 +419,39 @@
       document.body.appendChild(el);
     });
   }
-  function quitarSanta() { vuelan.forEach(function (s) { s.el.remove(); }); vuelan = []; }
+  function quitarSanta() {
+    vuelan.forEach(function (s) { s.el.remove(); }); vuelan = [];
+    fuegos.forEach(function (f) { f.remove(); }); fuegos = []; cohetes = [];
+  }
+
+  /* Fuegos artificiales (Año Nuevo): tandas de cohetes que suben con estela y abren la imagen al llegar */
+  var cohetes = [], fuegos = [];
+  function lanzarFuegos(V, movil) {
+    var n = movil ? 2 : 3, giro = cuentaVuelo++;
+    for (var i = 0; i < n; i++) {
+      var w = Math.min(movil ? 190 : 330, W * 0.45), im = V.imgs[(giro + i) % V.imgs.length];
+      new Image().src = BASE + im.src; // precarga mientras sube el cohete
+      // cada cohete en su franja, para que no estallen uno encima de otro
+      cohetes.push({ x: W * (i + 0.25 + Math.random() * 0.5) / n, y: H + 10, meta: H * (0.16 + Math.random() * 0.24), espera: i * 42, w: w, src: im.src });
+    }
+    programarSanta(false);
+  }
+  function moverCohetes() {
+    for (var i = cohetes.length - 1; i >= 0; i--) {
+      var c = cohetes[i];
+      if (c.espera-- > 0) continue;
+      c.y -= Math.max(2.5, (c.y - c.meta) * 0.045);
+      if (chispas.length < 140) chispas.push({ x: c.x + (Math.random() - 0.5) * 3, y: c.y, vx: (Math.random() - 0.5) * 0.4, vy: 0.4 + Math.random() * 0.5,
+        l: 0, L: 22 + Math.random() * 18, r: 1 + Math.random() * 1.2, c: T.vuelo.chispas[Math.random() * T.vuelo.chispas.length | 0] });
+      if (c.y <= c.meta) { cohetes.splice(i, 1); estallar(c); }
+    }
+  }
+  function estallar(c) {
+    var el = new Image(); el.alt = ''; el.className = 'tmp-fuego'; el.setAttribute('aria-hidden', 'true');
+    el.style.width = c.w + 'px'; el.style.left = Math.max(0, Math.min(W - c.w, c.x - c.w / 2)) + 'px'; el.style.top = (c.y - c.w / 2) + 'px';
+    el.addEventListener('animationend', function () { el.remove(); fuegos = fuegos.filter(function (f) { return f !== el; }); });
+    el.src = BASE + c.src; fuegos.push(el); document.body.appendChild(el);
+  }
   function moverSanta() {
     var V = T.vuelo, fuera = 0;
     for (var n = 0; n < vuelan.length; n++) {
