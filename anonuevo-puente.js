@@ -8,6 +8,11 @@
   'use strict';
   var yo = document.currentScript;
   if (!yo) return;
+  // merkmedicalservices.com: el 2027 es más ancho que el elfo; que quepa en el hueco junto a "Tu salud"
+  var css = document.createElement('style');
+  css.textContent = 'html[data-tema-temporada="anonuevo"] .elfo-ancla .tmp-elfo img{width:.9em;height:auto}' +
+    '@media(max-width:620px){html[data-tema-temporada="anonuevo"] #preguntas>.tmp-arbol{height:56px}}';
+  document.head.appendChild(css);
   var s = document.createElement('script');
   for (var k in yo.dataset) s.dataset[k] = yo.dataset[k];
   s.dataset.tema = 'anonuevo';
