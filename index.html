@@ -79,9 +79,10 @@ footer{color:var(--soft);font-size:14px}
 <section class="band"><div class="wrap top">
   <div>
     <h1>Viste la web de tu cliente para cada temporada</h1>
-    <p class="lead">Un solo archivo, <b>temporada.js</b>, añade partículas, luces, personajes que se mueven, guirnaldas y algo que cruza la pantalla, según la temporada: Navidad, San Valentín, Halloween, Día de las Madres y Verano. Se enciende solo en las fechas que tú defines y el visitante lo puede apagar. Prueba los temas aquí:</p>
+    <p class="lead">Un solo archivo, <b>temporada.js</b>, añade partículas, luces, personajes que se mueven, guirnaldas y algo que cruza la pantalla, según la temporada: Navidad, Año Nuevo, San Valentín, Halloween, Día de las Madres y Verano. Se enciende solo en las fechas que tú defines y el visitante lo puede apagar. Prueba los temas aquí:</p>
     <div class="ctrl" role="group" aria-label="Tema">
       <button data-t="navidad">Navidad</button>
+      <button data-t="anonuevo">Año Nuevo 2027</button>
       <button data-t="sanvalentin">San Valentín</button>
       <button data-t="halloween">Halloween</button>
       <button data-t="madres">Día de las Madres</button>
@@ -197,13 +198,14 @@ footer{color:var(--soft);font-size:14px}
         <thead><tr><th>Tema</th><th>Empieza</th><th>Termina</th></tr></thead>
         <tbody>
           <tr><td>Navidad</td><td>20 de noviembre</td><td>7 de enero</td></tr>
+          <tr><td>Año Nuevo 2027</td><td>31 de diciembre de 2026</td><td>3 de enero de 2027 (no se repite; del 4 al 7 vuelve Navidad)</td></tr>
           <tr><td>San Valentín</td><td>1 de febrero</td><td>15 de febrero</td></tr>
           <tr><td>Halloween</td><td>15 de octubre</td><td>31 de octubre</td></tr>
           <tr><td>Día de las Madres</td><td>1 de mayo</td><td>15 de mayo</td></tr>
           <tr><td>Verano</td><td>1 de junio</td><td>31 de agosto</td></tr>
         </tbody>
       </table>
-      <p>Cada año se repite sola, sin tocar nada. Si el cliente quiere otras fechas, cámbialas en el objeto TEMAS al principio del archivo.</p>
+      <p>Cada año se repite sola, sin tocar nada, menos Año Nuevo 2027, que lleva <b>soloFechas</b> porque sus diseños dicen el año. Si el cliente quiere otras fechas, cámbialas en el objeto TEMAS al principio del archivo.</p>
       <p><b>data-hasta</b> apaga todo después de ese día aunque el tema sea fijo (cuenta el día completo). <b>data-desde</b> hace lo mismo al principio. <b>data-duracion</b> deja la animación solo esos segundos en cada visita: luego la nieve se desvanece y los adornos se quedan quietos.</p>
       <p>Para enseñarle un tema al cliente fuera de fecha, abre su página con <b>?temporada=halloween</b> al final del enlace. Esa vista previa ignora las fechas.</p></div>
     <div class="code"><button class="copy" type="button">Copiar</button><pre><code>&lt;!-- Automático por fecha (recomendado) --&gt;
@@ -242,6 +244,7 @@ Temporada.apagar();</code></pre></div>
           <tr><td>Vuelo</td><td>Dos Santas que se turnan, con estela y regalos</td><td>Cupido soltando corazones</td><td>Tres murciélagos aleteando</td><td>Sin vuelo; suben burbujas</td></tr>
         </tbody>
       </table>
+      <p><b>Año Nuevo 2027:</b> el 2027 dorado va en personaje y abajo; los tres letreros de Feliz Año Nuevo se turnan en grupo; los fuegos artificiales van en asoma, izquierda y derecha. En vez de un vuelo, suben cohetes que estallan por la pantalla y cae confeti.</p>
       <p>Los nombres viejos siguen sirviendo: elfo = personaje, elfos = grupo, elfo-asoma = asoma, palmera = izquierda, arbol = derecha, regalos = abajo. Día de las Madres no tiene imágenes todavía, así que solo usa los dibujos SVG.</p>
       <p>Las imágenes están en <b>temporada-img/</b> en <b>WebP transparente</b>. Separé los elfos del trío y los tres murciélagos para que cada uno se mueva solo. En total son unos 1.3 MB, pero cada visitante solo baja las del tema activo y únicamente cuando aparecen en pantalla.</p>
       <p>Para cambiar una, guarda otra con el mismo nombre, recortada al borde del dibujo y no mucho más grande de lo que se ve. En Squoosh.app puedes convertir PNG a WebP con calidad 75 a 80.</p></div>
@@ -349,7 +352,7 @@ Temporada.iniciar({ tema: 'julio4' });</code></pre></div>
 {
   const estado = document.getElementById('estado');
   const botones = [...document.querySelectorAll('.ctrl button')];
-  const PIE = { navidad: ['Felices fiestas', 'Horario especial del 24 al 31 de diciembre'], sanvalentin: ['Feliz día del amor', 'Regala un detallado a tu pareja'],
+  const PIE = { anonuevo: ['¡Feliz Año Nuevo!', 'Gracias por acompañarnos un año más'], navidad: ['Felices fiestas', 'Horario especial del 24 al 31 de diciembre'], sanvalentin: ['Feliz día del amor', 'Regala un detallado a tu pareja'],
     halloween: ['Feliz Halloween', 'Abierto hasta tarde el 31 de octubre'], madres: ['Feliz Día de las Madres', 'Certificados de regalo disponibles'],
     verano: ['¡Feliz verano!', 'Protege la pintura del sol con cerámica'] };
   function marcar(t) {
@@ -365,7 +368,7 @@ Temporada.iniciar({ tema: 'julio4' });</code></pre></div>
   botones.forEach(b => b.addEventListener('click', () => {
     try { localStorage.removeItem('temporada-apagada'); } catch (e) {}
     if (b.dataset.t === 'santa') {
-      if (!Temporada.volar()) estado.textContent = 'Este tema no tiene vuelo. Prueba Navidad, San Valentín o Halloween.';
+      if (!Temporada.volar()) estado.textContent = 'Este tema no tiene vuelo. Prueba Navidad, Año Nuevo, San Valentín o Halloween.';
       return;
     }
     if (b.dataset.t === 'fin') {

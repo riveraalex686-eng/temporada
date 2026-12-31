@@ -1,6 +1,6 @@
 # temporada.js — copia central
 
-Efectos de temporada (Navidad, San Valentín, Halloween, Madres, Verano) para las webs de clientes.
+Efectos de temporada (Navidad, Año Nuevo 2027, San Valentín, Halloween, Madres, Verano) para las webs de clientes.
 Todas las webs cargan este mismo archivo, así que un cambio aquí llega a todas.
 
 ## Instalar en una web
